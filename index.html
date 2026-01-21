@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Insights Pro - Global Rankings & Trends</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <style>
+        :root {
+            --primary: #ff7a00;
+            --primary-glow: rgba(255, 122, 0, 0.2);
+            --bg-dark: #1a1510;
+            --card-dark: #2a221a;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            transition: background-color 0.3s ease;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .active-nav {
+            background: linear-gradient(90deg, var(--primary-glow) 0%, transparent 100%);
+            border-left: 3px solid var(--primary);
+            color: var(--primary) !important;
+        }
+
+        .page-container {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .page-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        .rank-badge {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .rank-1 {
+            background: linear-gradient(135deg, #ffd700, #b8860b);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .rank-2 {
+            background: linear-gradient(135deg, #c0c0c0, #708090);
+            color: #fff;
+        }
+
+        .rank-3 {
+            background: linear-gradient(135deg, #cd7f32, #8b4513);
+            color: #fff;
+        }
+
+        .glow-hover:hover {
+            box-shadow: 0 0 20px var(--primary-glow);
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+
+        .chart-bar {
+            transition: height 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+
+<body class="bg-white dark:bg-[#1a1510] text-slate-900 dark:text-slate-100 min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside
+        class="w-64 glass h-screen sticky top-0 flex-shrink-0 border-r border-slate-200 dark:border-slate-800 hidden md:flex flex-col z-50">
+        <div class="p-6 flex items-center gap-3">
+            <div
+                class="w-10 h-10 bg-[#ff7900] rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/20">
+                <span class="material-symbols-outlined text-white">monitoring</span>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight">GameInsight</h1>
+        </div>
+
+        <nav class="flex-1 mt-4 px-4 space-y-2">
+            <button onclick="showPage('rankings-page', this)"
+                class="nav-link w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all active-nav group">
+                <span class="material-symbols-outlined transition-transform group-hover:scale-110">leaderboard</span>
+                <span class="font-medium">Xếp hạng</span>
+            </button>
+            <button onclick="showPage('history-page', this)"
+                class="nav-link w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all text-slate-500 hover:bg-white dark:hover:bg-slate-800/50 group">
+                <span class="material-symbols-outlined transition-transform group-hover:scale-110">history</span>
+                <span class="font-medium">Lịch sử Top Chart</span>
+            </button>
+            <button onclick="showPage('details-page', this)"
+                class="nav-link w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all text-slate-500 hover:bg-white dark:hover:bg-slate-800/50 group">
+                <span class="material-symbols-outlined transition-transform group-hover:scale-110">insights</span>
+                <span class="font-medium">Phân tích Chi tiết</span>
+            </button>
+        </nav>
+
+        <div class="p-4 mt-auto">
+            <div class="bg-orange-50/50 rounded-2xl p-4 border border-orange-100">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-sm font-medium text-slate-400">Giao diện</span>
+                    <button onclick="toggleDarkMode()" id="theme-toggle"
+                        class="p-2 bg-white rounded-lg text-slate-600 shadow-sm">
+                        <span class="material-symbols-outlined text-sm">dark_mode</span>
+                    </button>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center text-xs font-bold text-white">
+                        AD</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium truncate text-slate-700 dark:text-white">Administrator</p>
+                        <p class="text-xs text-slate-500 truncate">Premium Account</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 flex flex-col h-screen">
+
+        <!-- Header -->
+        <header
+            class="h-16 flex-shrink-0 flex items-center justify-between px-8 border-b border-slate-200 dark:border-slate-800 glass z-40">
+            <div class="flex items-center gap-4 text-sm font-medium">
+                <span class="text-slate-400">Dashboard</span>
+                <span class="material-symbols-outlined text-xs text-slate-500">chevron_right</span>
+                <span id="breadcrumb-current">Xếp hạng</span>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <div class="relative hidden sm:block">
+                    <span
+                        class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+                    <input type="text" id="search-input" oninput="handleSearch()" placeholder="Tìm kiếm game..."
+                        class="pl-10 pr-4 py-2 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-sm w-64 focus:outline-none focus:ring-2 focus:ring-orange-500/50 transition-all">
+                </div>
+                <div class="flex items-center gap-3">
+                    <span
+                        class="text-xs font-semibold px-2 py-1 bg-orange-500/10 text-orange-500 rounded-md">LIVE</span>
+                    <span class="text-xs text-slate-500 font-medium" id="current-time"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Pages Holder -->
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-8">
+
+            <!-- Rankings Page -->
+            <div id="rankings-page" class="page-container active">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                    <div>
+                        <h2 class="text-3xl font-bold mb-1">Bảng xếp hạng WeChat Games</h2>
+                        <p class="text-slate-500 text-sm" id="rankings-subtitle">Đang hiển thị dữ liệu ngày: <span
+                                id="active-date-display" class="font-bold text-orange-500">Đang tải...</span></p>
+                    </div>
+                    <div
+                        class="flex items-center gap-2 bg-white dark:bg-slate-800 p-2 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <span class="material-symbols-outlined text-orange-500 ml-2">calendar_month</span>
+                        <input type="date" id="date-picker"
+                            class="bg-transparent border-none text-sm font-bold focus:ring-0 cursor-pointer outline-none">
+                        <button onclick="changeRankDate()"
+                            class="px-4 py-1.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1 shadow-md shadow-orange-500/20">
+                            <span class="material-symbols-outlined text-sm">check</span>
+                            Xác nhận
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="lg:col-span-2 glass rounded-3xl p-6 border border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="font-bold">Top 10 Games Thịnh Hành</h3>
+                            <div class="flex gap-2">
+                                <button
+                                    class="px-3 py-1 text-xs font-semibold bg-orange-500 text-white rounded-full">Bestselling</button>
+                                <button
+                                    class="px-3 py-1 text-xs font-semibold bg-white dark:bg-slate-800 text-slate-500 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">New
+                                    Release</button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4" id="rankings-list">
+                            <!-- JS Inject -->
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div
+                            class="glass rounded-3xl p-6 border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-primary/5 to-transparent">
+                            <h3 class="font-bold mb-4 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-orange-500">local_fire_department</span>
+                                Đột phá trong tuần
+                            </h3>
+                            <div id="trending-game-box">
+                                <!-- Trending Game Inject -->
+                            </div>
+                        </div>
+
+                        <div class="glass rounded-3xl p-6 border border-slate-200 dark:border-slate-800">
+                            <h3 class="font-bold mb-4">Phân bổ thể loại</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm font-medium">Chiến thuật (SLG)</span>
+                                    <span class="text-sm text-orange-500 font-bold">42%</span>
+                                </div>
+                                <div class="w-full bg-white dark:bg-slate-800 h-2 rounded-full">
+                                    <div class="bg-orange-500 h-full rounded-full" style="width: 42%"></div>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm font-medium">Nhập vai (RPG)</span>
+                                    <span class="text-sm text-blue-500 font-bold">28%</span>
+                                </div>
+                                <div class="w-full bg-white dark:bg-slate-800 h-2 rounded-full">
+                                    <div class="bg-blue-500 h-full rounded-full" style="width: 28%"></div>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm font-medium">Giải đố (Puzzle)</span>
+                                    <span class="text-sm text-orange-500 font-bold">15%</span>
+                                </div>
+                                <div class="w-full bg-white dark:bg-slate-800 h-2 rounded-full">
+                                    <div class="bg-orange-500 h-full rounded-full" style="width: 15%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Page -->
+            <div id="history-page" class="page-container">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold mb-2">Biến động Top 3</h2>
+                    <p class="text-slate-500">Theo dõi sự thay đổi vị trí dẫn đầu trong 7 ngày qua.</p>
+                </div>
+
+                <div class="glass rounded-3xl p-8 border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <div class="flex flex-wrap gap-8 mb-12" id="history-top3-legend">
+                        <!-- JS Inject -->
+                    </div>
+
+                    <div class="relative h-[400px] flex items-end justify-between gap-4 px-4 border-b border-slate-700">
+                        <!-- Grid Lines -->
+                        <div class="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                            <div class="border-t border-slate-800/50 w-full h-0"></div>
+                            <div class="border-t border-slate-800/50 w-full h-0"></div>
+                            <div class="border-t border-slate-800/50 w-full h-0"></div>
+                            <div class="border-t border-slate-800/50 w-full h-0"></div>
+                        </div>
+
+                        <div id="chart-container"
+                            class="flex-1 flex items-end justify-between h-full relative z-10 pt-10">
+                            <!-- Bars injected here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Details Page -->
+            <div id="details-page" class="page-container">
+                <div class="flex items-center gap-4 mb-8">
+                    <button onclick="showPage('rankings-page')"
+                        class="w-10 h-10 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center hover:bg-orange-500 hover:text-white transition-all">
+                        <span class="material-symbols-outlined">arrow_back</span>
+                    </button>
+                    <div>
+                        <h2 class="text-3xl font-bold leading-tight" id="detail-game-name">Select a game</h2>
+                        <div class="flex items-center gap-2 text-slate-500">
+                            <span class="material-symbols-outlined text-sm">category</span>
+                            <span id="detail-game-category" class="text-sm">Strategy</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                    <div class="lg:col-span-3 space-y-6">
+                        <div class="glass rounded-3xl p-8 border border-slate-200 dark:border-slate-800 min-h-[400px]">
+                            <div class="">
+                                <div class="flex items-center justify-between mb-6">
+                                    <div>
+                                        <h3 class="font-bold text-xl mb-1">Biểu đồ xu hướng Thứ hạng</h3>
+                                        <p class="text-sm text-slate-500">Biến động vị trí trong khoảng thời gian đã
+                                            chọn.</p>
+                                    </div>
+                                    <div class="flex bg-orange-50/50 p-1 rounded-xl border border-orange-100">
+                                        <button onclick="changeHistoryRange(7, this)"
+                                            class="range-btn active-range px-4 py-1.5 text-xs font-bold rounded-lg transition-all">7
+                                            Ngày</button>
+                                        <button onclick="changeHistoryRange(14, this)"
+                                            class="range-btn px-4 py-1.5 text-xs font-bold text-slate-500 hover:text-orange-500 rounded-lg transition-all">14
+                                            Ngày</button>
+                                        <button onclick="changeHistoryRange(30, this)"
+                                            class="range-btn px-4 py-1.5 text-xs font-bold text-slate-500 hover:text-orange-500 rounded-lg transition-all">30
+                                            Ngày</button>
+                                    </div>
+                                </div>
+
+                                <div class="flex h-72 w-full bg-orange-50/10 rounded-2xl border border-orange-50">
+                                    <!-- Y-Axis Labels -->
+                                    <div
+                                        class="flex flex-col justify-between py-8 px-4 text-[10px] font-bold text-slate-400 border-r border-orange-100/30">
+                                        <span>#1</span>
+                                        <span>#25</span>
+                                        <span>#50</span>
+                                        <span>#75</span>
+                                        <span>#100</span>
+                                    </div>
+
+                                    <div class="flex-1 flex flex-col pt-4">
+                                        <div id="rank-trend-chart" class="flex-1 relative p-8">
+                                            <!-- SVG Line Chart Inject -->
+                                        </div>
+                                        <div class="flex justify-around px-8 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest border-t border-orange-100/30"
+                                            id="rank-trend-days">
+                                            <!-- Days Inject -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass rounded-3xl p-8 border border-slate-200 dark:border-slate-800">
+                            <h3 class="font-bold mb-6">Đối thủ cạnh tranh trực tiếp</h3>
+                            <div class="space-y-4" id="competitors-list">
+                                <!-- JS Inject -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="glass rounded-3xl p-6 border border-slate-200 dark:border-slate-800 text-center">
+                            <div
+                                class="w-24 h-24 mx-auto mb-4 bg-orange-500 rounded-3xl overflow-hidden shadow-2xl shadow-orange-500/20">
+                                <img id="detail-game-icon" src=""
+                                    onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?background=ff7a00&color=fff&name=Game';"
+                                    class="w-full h-full object-cover">
+                            </div>
+                            <h3 class="font-bold mb-2">Thông tin Studio</h3>
+                            <p class="text-sm text-slate-500 mb-4">Tencent Interactive Ent.</p>
+                            <button
+                                class="w-full py-3 bg-orange-500 text-white font-bold rounded-xl shadow-lg shadow-orange-500/30 hover:scale-[1.02] transition-all">Report
+                                Full</button>
+                        </div>
+
+                        <div class="glass rounded-3xl p-6 border border-slate-200 dark:border-slate-800">
+                            <h3 class="font-bold mb-4">Nhận xét thị trường</h3>
+                            <p class="text-sm text-slate-500 italic leading-relaxed">"Sự tăng trưởng ổn định nhờ vào các
+                                sự kiện crossover gần đây và hệ thống tối ưu hóa lượt mua trong ứng dụng mới cho người
+                                dùng Android."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer Mobile -->
+        <footer class="md:hidden h-16 glass border-t border-slate-800 flex items-center justify-around px-2 z-50">
+            <button onclick="showPage('rankings-page')" class="flex flex-col items-center gap-1 text-orange-500">
+                <span class="material-symbols-outlined">leaderboard</span>
+                <span class="text-[10px] uppercase font-bold">Rank</span>
+            </button>
+            <button onclick="showPage('history-page')" class="flex flex-col items-center gap-1 text-slate-500">
+                <span class="material-symbols-outlined">history</span>
+                <span class="text-[10px] uppercase font-bold">Charts</span>
+            </button>
+            <button onclick="showPage('details-page')" class="flex flex-col items-center gap-1 text-slate-500">
+                <span class="material-symbols-outlined">insights</span>
+                <span class="text-[10px] uppercase font-bold">Stats</span>
+            </button>
+        </footer>
+    </main>
+
+    <script>
+        // Local state
+        let GAMES_DATA = [];
+        let CURRENT_RANGE = 7;
+        let CURRENT_GAME_ID = null;
+
+        // Initialize
+        window.addEventListener('load', () => {
+            fetchDates();
+            fetchGamesData();
+            updateTime();
+            setInterval(updateTime, 60000);
+        });
+
+        async function fetchDates() {
+            try {
+                const response = await fetch('http://localhost:8080/api/dates');
+                const dates = await response.json();
+                if (dates.length > 0) {
+                    const picker = document.getElementById('date-picker');
+                    picker.max = dates[0];   // Limit to latest available
+                    if (!picker.value) {
+                        picker.value = dates[0];
+                        // document.getElementById('active-date-display').innerText = dates[0]; // This will be set by fetchGamesData
+                    }
+                }
+            } catch (err) {
+                console.error("Error fetching dates:", err);
+            }
+        }
+
+        async function changeRankDate() {
+            const date = document.getElementById('date-picker').value;
+            fetchGamesData(date);
+        }
+
+        async function fetchGamesData(date = '') {
+            const container = document.getElementById('rankings-list');
+            const displayLabel = document.getElementById('active-date-display');
+            const picker = document.getElementById('date-picker');
+
+            // Use the date from picker if no date is passed
+            const targetDate = date || picker.value;
+
+            try {
+                const url = targetDate ? `http://localhost:8080/api/games?date=${targetDate}` : 'http://localhost:8080/api/games';
+                console.log('Fetching data from:', url);
+
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('API server not responding');
+                GAMES_DATA = await response.json();
+
+                console.log(`Received ${GAMES_DATA.length} games for date: ${targetDate || 'latest'}`);
+                if (GAMES_DATA.length > 0) {
+                    console.log('Top 3 games:', GAMES_DATA.slice(0, 3).map(g => `#${g.rank} ${g.name}`));
+                }
+
+                if (GAMES_DATA.length === 0) {
+                    container.innerHTML = `<div class="p-12 text-center text-slate-500 bg-orange-50/20 rounded-3xl border border-dashed border-orange-200">
+                        <span class="material-symbols-outlined text-5xl mb-3 text-orange-300">event_busy</span>
+                        <p class="font-bold text-slate-700">Không có dữ liệu cho ngày này</p>
+                        <p class="text-sm mt-1">Vui lòng chọn một ngày khác trong lịch.</p>
+                    </div>`;
+                    document.getElementById('trending-game-box').innerHTML = '<p class="text-sm text-slate-400 text-center py-4">Chưa có dữ liệu</p>';
+                    displayLabel.innerText = targetDate + " (Trống)";
+                    return;
+                }
+
+                // Display the date user selected
+                displayLabel.innerText = targetDate;
+
+                renderRankings();
+                renderHistoryChart();
+            } catch (error) {
+                console.error("Failed to fetch games data:", error);
+                // Fallback to empty or placeholder if server isn't running
+                const container = document.getElementById('rankings-list');
+                container.innerHTML = `<div class="p-8 text-center text-slate-500">
+                    <span class="material-symbols-outlined text-4xl mb-2">database_off</span>
+                    <p>Không thể kết nối với Database.</p>
+                    <p class="text-xs mt-2">Hãy đảm bảo bạn đã chạy file server.py</p>
+                </div>`;
+            }
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            const btn = document.getElementById('theme-toggle');
+            if (document.documentElement.classList.contains('dark')) {
+                btn.innerHTML = '<span class="material-symbols-outlined text-sm">light_mode</span>';
+                btn.className = 'p-2 bg-slate-700 rounded-lg text-yellow-400';
+            } else {
+                btn.innerHTML = '<span class="material-symbols-outlined text-sm">dark_mode</span>';
+                btn.className = 'p-2 bg-white rounded-lg text-slate-600';
+            }
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const filtered = GAMES_DATA.filter(game =>
+                game.name.toLowerCase().includes(query) ||
+                game.org_name.toLowerCase().includes(query)
+            );
+            renderRankings(filtered);
+        }
+
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').innerText = now.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' });
+        }
+
+        function showPage(pageId, navEl) {
+            document.querySelectorAll('.page-container').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+
+            document.querySelectorAll('.nav-link').forEach(l => {
+                l.classList.remove('active-nav');
+                l.classList.add('text-slate-500', 'hover:bg-white', 'dark:hover:bg-slate-800/50');
+            });
+
+            if (navEl) {
+                navEl.classList.add('active-nav');
+                navEl.classList.remove('text-slate-500', 'hover:bg-white', 'dark:hover:bg-slate-800/50');
+            } else {
+                const mappedId = { 'rankings-page': 0, 'history-page': 1, 'details-page': 2 };
+                const navLinks = document.querySelectorAll('.nav-link');
+                navLinks[mappedId[pageId]].classList.add('active-nav');
+                navLinks[mappedId[pageId]].classList.remove('text-slate-500', 'hover:bg-white', 'dark:hover:bg-slate-800/50');
+            }
+
+            const names = { 'rankings-page': 'Xếp hạng', 'history-page': 'Lịch sử Top Chart', 'details-page': 'Phân tích Chi tiết' };
+            document.getElementById('breadcrumb-current').innerText = names[pageId];
+        }
+
+        function renderRankings(data = GAMES_DATA) {
+            const container = document.getElementById('rankings-list');
+            if (data.length === 0) {
+                container.innerHTML = `<div class="p-8 text-center text-slate-500">
+                    <p>Không tìm thấy game nào phù hợp.</p>
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = data.map(game => `
+                <div onclick="goToDetail(${game.id}, '${game.name}', '${game.category}', '${game.icon}')" class="flex items-center gap-4 p-4 rounded-2xl hover:bg-white/50 dark:hover:bg-slate-800/30 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all cursor-pointer group">
+                    <div class="rank-badge rank-${game.rank <= 3 ? game.rank : 'default'} ${game.rank > 3 ? 'bg-white dark:bg-slate-700/50' : ''}">${game.rank}</div>
+                    <div class="w-12 h-12 rounded-xl overflow-hidden shadow-md bg-orange-100 flex items-center justify-center shrink-0">
+                        <img src="${game.icon}" 
+                             onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(game.name)}&background=ff7a00&color=fff';" 
+                             class="w-full h-full object-cover" 
+                             alt="${game.name}">
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold truncate group-hover:text-orange-500 transition-colors">${game.name}</h4>
+                        <p class="text-xs text-slate-500 truncate">${game.category}</p>
+                    </div>
+                    <div class="hidden sm:flex flex-col items-end gap-1 px-4">
+                        <div class="flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px] text-yellow-500 fill-current">star</span>
+                            <span class="text-sm font-bold">${game.rating}</span>
+                        </div>
+                        <span class="text-[10px] text-slate-500 font-medium">Bestselling</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="material-symbols-outlined text-${game.trend === 'up' ? 'green-500' : game.trend === 'down' ? 'red-500' : 'slate-500'}">${game.trend === 'up' ? 'trending_up' : game.trend === 'down' ? 'trending_down' : 'horizontal_rule'}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            const t = GAMES_DATA[0];
+            document.getElementById('trending-game-box').innerHTML = `
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="w-16 h-16 rounded-2xl overflow-hidden shadow-xl shadow-orange-500/20 ring-2 ring-orange-500 text-[0]">
+                        <img src="${t.icon}" 
+                             onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(t.name)}&background=ff7a00&color=fff';"
+                             class="w-full h-full object-cover" alt="${t.name}">
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg">${t.name}</h4>
+                        <div class="flex items-center gap-2">
+                            <span class="text-orange-500 text-sm font-bold">+240%</span>
+                            <span class="text-xs text-slate-500 uppercase font-bold tracking-wider">Tăng trưởng VP</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-500 mb-4 leading-relaxed">Dữ liệu từ database. Game đứng đầu danh sách với ARPU ấn tượng.</p>
+                <button onclick="goToDetail(${t.id}, '${t.name}', '${t.category}', '${t.icon}')" class="text-xs font-bold text-orange-500 flex items-center gap-1 group">
+                    Xem báo cáo đầy đủ
+                    <span class="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+                </button>
+            `;
+        }
+
+        async function goToDetail(id, name, category, icon) {
+            CURRENT_GAME_ID = id;
+            showPage('details-page');
+            document.getElementById('detail-game-name').innerText = name;
+            document.getElementById('detail-game-category').innerText = category;
+            document.getElementById('detail-game-icon').src = icon;
+            renderGameHistory();
+
+            const gameObj = GAMES_DATA.find(g => g.id === id);
+            if (gameObj) {
+                const pubEl = document.querySelector('#details-page p.text-sm.text-slate-500.mb-4');
+                if (pubEl) pubEl.innerText = gameObj.org_name || 'N/A';
+            }
+
+            const comps = GAMES_DATA.slice(0, 4).filter(g => g.id !== id);
+            document.getElementById('competitors-list').innerHTML = comps.map(c => `
+                <div class="flex items-center justify-between p-4 bg-orange-50/30 rounded-2xl border border-orange-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg overflow-hidden bg-orange-100 flex items-center justify-center">
+                            <img src="${c.icon}" 
+                                 onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=ff7a00&color=fff';" 
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <span class="font-medium text-slate-700">${c.name}</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <p class="text-xs text-slate-500">Overlap</p>
+                            <p class="text-sm font-bold text-slate-800">${Math.floor(Math.random() * 40 + 20)}%</p>
+                        </div>
+                        <button class="p-2 hover:bg-orange-100 rounded-lg transition-all text-slate-400 hover:text-orange-500">
+                            <span class="material-symbols-outlined">compare_arrows</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function changeHistoryRange(days, btn) {
+            CURRENT_RANGE = days;
+            document.querySelectorAll('.range-btn').forEach(b => {
+                b.classList.remove('active-range');
+                b.classList.add('text-slate-500');
+            });
+            btn.classList.add('active-range');
+            btn.classList.remove('text-slate-500');
+            renderGameHistory();
+        }
+
+        async function renderGameHistory() {
+            const id = CURRENT_GAME_ID;
+            if (!id) return;
+
+            const chartContainer = document.getElementById('rank-trend-chart');
+            chartContainer.innerHTML = '<div class="absolute inset-0 flex items-center justify-center text-slate-400 text-xs">Đang tải biểu đồ...</div>';
+
+            try {
+                const response = await fetch(`http://localhost:8080/api/history?id=${id}`);
+                let history = await response.json();
+
+                // Filter by range
+                history = history.slice(-CURRENT_RANGE);
+
+                const viewW = 800; // Standard coordinate system for SVG
+                const viewH = 240;
+
+                function getRankY(rank) {
+                    const maxDisplayRank = 100;
+                    const clamped = Math.min(Math.max(rank, 1), maxDisplayRank);
+                    return ((clamped - 1) / (maxDisplayRank - 1)) * viewH;
+                }
+
+                if (history.length === 0) {
+                    chartContainer.innerHTML = '<div class="absolute inset-0 flex items-center justify-center text-slate-400">Không có dữ liệu lịch sử</div>';
+                    return;
+                }
+
+                const points = history.map((h, i) => {
+                    const x = (i / (Math.max(1, history.length - 1))) * viewW;
+                    const y = getRankY(h.rank);
+                    return { x, y, rank: h.rank };
+                });
+
+                const pathD = history.length > 1 ? `M ${points.map(p => `${p.x},${p.y}`).join(' L ')}` : '';
+
+                chartContainer.innerHTML = `
+                    <svg width="100%" height="100%" viewBox="0 0 ${viewW} ${viewH}" style="overflow: visible;" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#ff7a00;stop-opacity:0.2" />
+                                <stop offset="100%" style="stop-color:#ff7a00;stop-opacity:0.8" />
+                            </linearGradient>
+                        </defs>
+                        <line x1="0" y1="${getRankY(25)}" x2="${viewW}" y2="${getRankY(25)}" stroke="#ff7a00" stroke-width="0.5" stroke-dasharray="4" opacity="0.1" />
+                        <line x1="0" y1="${getRankY(50)}" x2="${viewW}" y2="${getRankY(50)}" stroke="#ff7a00" stroke-width="0.5" stroke-dasharray="4" opacity="0.1" />
+                        <line x1="0" y1="${getRankY(75)}" x2="${viewW}" y2="${getRankY(75)}" stroke="#ff7a00" stroke-width="0.5" stroke-dasharray="4" opacity="0.1" />
+
+                        ${history.length > 1 ? `<path d="${pathD}" fill="none" stroke="url(#lineGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+                        
+                        ${points.map((p, i) => {
+                    let shouldDraw = true;
+                    if (CURRENT_RANGE > 20 && i % 3 !== 0 && i !== history.length - 1) shouldDraw = false;
+                    if (CURRENT_RANGE > 10 && CURRENT_RANGE <= 20 && i % 2 !== 0 && i !== history.length - 1) shouldDraw = false;
+
+                    if (!shouldDraw) return '';
+                    return `
+                            <g class="group/point cursor-pointer">
+                                <circle cx="${p.x}" cy="${p.y}" r="4" fill="white" stroke="#ff7a00" stroke-width="2" />
+                                <g class="opacity-0 group-hover/point:opacity-100 transition-opacity">
+                                    <rect x="${p.x - 20}" y="${p.y - 30}" width="40" height="18" rx="4" fill="#1a1510" />
+                                    <text x="${p.x}" y="${p.y - 17}" text-anchor="middle" fill="white" font-size="9" font-weight="bold">#${p.rank}</text>
+                                </g>
+                            </g>`;
+                }).join('')}
+                    </svg>
+                `;
+
+                document.getElementById('rank-trend-days').innerHTML = history.map((h, i) => {
+                    let shouldShow = true;
+                    if (CURRENT_RANGE > 15 && i % 5 !== 0 && i !== history.length - 1) shouldShow = false;
+                    if (CURRENT_RANGE > 7 && CURRENT_RANGE <= 15 && i % 2 !== 0 && i !== history.length - 1) shouldShow = false;
+
+                    if (!shouldShow) return '';
+                    const d = new Date(h.date);
+                    return `<span>${d.getDate()}/${d.getMonth() + 1}</span>`;
+                }).join('');
+
+            } catch (err) {
+                console.error("History fetch error", err);
+                document.getElementById('rank-trend-chart').innerHTML = '<div class="absolute inset-0 flex items-center justify-center text-red-500">Lỗi tải dữ liệu</div>';
+            }
+        }
+
+        function renderHistoryChart() {
+            if (GAMES_DATA.length < 3) return;
+            const chartData = [
+                { day: 'Th 4', games: [GAMES_DATA[0], GAMES_DATA[1], GAMES_DATA[2]], values: [95, 85, 70] },
+                { day: 'Th 5', games: [GAMES_DATA[0], GAMES_DATA[1], GAMES_DATA[2]], values: [92, 88, 75] },
+                { day: 'Th 6', games: [GAMES_DATA[1], GAMES_DATA[0], GAMES_DATA[2]], values: [94, 90, 80] },
+                { day: 'Th 7', games: [GAMES_DATA[1], GAMES_DATA[0], GAMES_DATA[2]], values: [96, 92, 78] },
+                { day: 'CN', games: [GAMES_DATA[0], GAMES_DATA[1], GAMES_DATA[2]], values: [98, 93, 85] },
+                { day: 'Th 2', games: [GAMES_DATA[0], GAMES_DATA[1], GAMES_DATA[2]], values: [90, 85, 80] },
+                { day: 'Hôm nay', games: [GAMES_DATA[0], GAMES_DATA[1], GAMES_DATA[2]], values: [100, 92, 82], current: true }
+            ];
+
+            const container = document.getElementById('chart-container');
+            container.innerHTML = chartData.map((d, i) => `
+                <div class="flex-1 flex flex-col items-center group relative h-full">
+                    <div class="flex-1 w-full flex items-end justify-center gap-1.5 pb-2">
+                        <div class="w-2 bg-orange-500 chart-bar rounded-t-full shadow-lg shadow-orange-500/30" style="height: ${d.values[0]}%" title="${d.games[0].name}"></div>
+                        <div class="w-2 bg-blue-500 chart-bar rounded-t-full" style="height: ${d.values[1]}%" title="${d.games[1].name}"></div>
+                        <div class="w-2 bg-amber-500 chart-bar rounded-t-full" style="height: ${d.values[2]}%" title="${d.games[2].name}"></div>
+                    </div>
+                    <div class="pt-4 text-center">
+                        <p class="text-xs font-bold ${d.current ? 'text-orange-500' : 'text-slate-500'}">${d.day}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('history-top3-legend').innerHTML = [GAMES_DATA[0], GAMES_DATA[1], GAMES_DATA[2]].map((g, i) => `
+                <div class="flex items-center gap-3">
+                    <div class="w-3 h-3 rounded-full ${i === 0 ? 'bg-orange-500' : i === 1 ? 'bg-blue-500' : 'bg-amber-500'}"></div>
+                    <span class="text-sm font-semibold">${g.name}</span>
+                </div>
+            `).join('');
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            updateTime();
+            setInterval(updateTime, 60000);
+            fetchGamesData();
+        });
+    </script>
+</body>
+
+</html>

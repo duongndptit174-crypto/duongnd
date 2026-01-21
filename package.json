@@ -1,0 +1,30 @@
+{
+    "name": "game-ranking-dashboard",
+    "version": "1.0.0",
+    "description": "Dashboard phân tích xếp hạng game với dữ liệu lịch sử 30 ngày",
+    "main": "index.html",
+    "scripts": {
+        "start": "python server.py",
+        "init-db": "python init_db.py",
+        "import-data": "python import_csv.py",
+        "generate-data": "python generate_data.py"
+    },
+    "keywords": [
+        "dashboard",
+        "game-analytics",
+        "ranking",
+        "data-visualization"
+    ],
+    "author": "Your Name",
+    "license": "MIT",
+    "dependencies": {},
+    "devDependencies": {},
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/yourusername/game-ranking-dashboard"
+    },
+    "bugs": {
+        "url": "https://github.com/yourusername/game-ranking-dashboard/issues"
+    },
+    "homepage": "https://github.com/yourusername/game-ranking-dashboard#readme"
+}
